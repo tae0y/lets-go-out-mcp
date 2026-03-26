@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lets-go-out-mcp"
+version = "0.1.0"
+description = "MCP server for route navigation using TMAP API — driving, transit, and pedestrian directions"
+requires-python = ">=3.12"
+dependencies = [
+    "fastmcp",
+    "httpx",
+]
+
+[project.scripts]
+lets-go-out-mcp = "lets_go_out.app:main"
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.5.1",
+    "pyright>=1.1.408",
+    "pytest",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pyright]
+include = ["src"]
+pythonVersion = "3.12"
+typeCheckingMode = "basic"
+
+[tool.bandit]
+exclude_dirs = ["tests"]
+skips = []
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
