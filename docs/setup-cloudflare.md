@@ -73,6 +73,23 @@ The `cloudflared` service depends on the `time-mcp` health check passing, so it 
 1. Connect from Claude.ai using the public URL ending in `/mcp`.
 1. Ask Claude for the current time to confirm the `current_datetime` tool responds.
 
+## Update the cloudflared image
+
+`docker/docker-compose.yml` pins the tunnel sidecar to an explicit release tag (`cloudflare/cloudflared:2026.12.0`) instead of `:latest`. Compose does not re-pull `:latest` on `docker compose up`, and the container runs with `--no-autoupdate`, so a deployment left alone keeps whatever image it pulled first.
+
+Dependabot watches the `docker` ecosystem in `/docker` (`.github/dependabot.yml`) and opens a PR when Cloudflare publishes a new release. After merging it, move the server to the new image:
+
+```bash
+# Version the running container is actually on
+docker compose -f docker/docker-compose.yml --env-file .env exec cloudflared cloudflared --version
+
+# Pull the newly pinned image and recreate only the tunnel container
+docker compose -f docker/docker-compose.yml --env-file .env pull cloudflared
+docker compose -f docker/docker-compose.yml --env-file .env up -d cloudflared
+```
+
+Confirm the tunnel returns to **Healthy** in the Cloudflare Zero Trust dashboard and the MCP endpoint still answers.
+
 ## Remove
 
 1. Stop and remove the containers:
